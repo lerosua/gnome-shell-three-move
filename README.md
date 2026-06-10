@@ -1,15 +1,15 @@
 # Three Move
 
-GNOME Shell extension scaffold for focused window movement workflows.
+GNOME Shell extension for touchpad window and workspace gestures: use three
+fingers to move the focused window, and keep four-finger swipes for GNOME
+Shell's built-in workspace switching.
 
 ## Structure
 
 - `metadata.json`: extension metadata and GNOME Shell compatibility.
 - `extension.js`: shell extension entry point.
 - `src/`: extension implementation modules.
-- `prefs.js`: preferences window entry point.
 - `stylesheet.css`: extension stylesheet.
-- `schemas/`: GSettings schemas.
 - `icons/`: extension icons.
 - `locale/`: translations.
 - `scripts/`: local development helper scripts.
@@ -31,11 +31,11 @@ the user extension directory.
 scripts/pack.sh /tmp
 ```
 
-## Three-finger move
+## Gestures
 
 The extension intercepts exact three-finger touchpad swipe gestures and moves
 the currently focused normal window. Four-finger swipes are left for GNOME
-Shell's built-in workspace and overview gestures.
+Shell's built-in workspace switching and overview gestures.
 
 After installing and enabling the extension, watch Shell logs with:
 

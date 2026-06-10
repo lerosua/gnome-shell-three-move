@@ -113,9 +113,10 @@ Movement behavior:
 The first implementation should move one window only. Multi-monitor snapping,
 edge tiling, and inertia should be explicitly out of scope.
 
-## Phase 5: Settings And Preferences
+## Phase 5: Optional Settings And Preferences
 
-Add GSettings keys after the core event path is proven:
+Add GSettings keys only after the core event path is proven and the extension
+has real user-configurable behavior:
 
 - `enabled`: master switch.
 - `sensitivity`: multiplier for touchpad delta to window pixels.
@@ -124,7 +125,8 @@ Add GSettings keys after the core event path is proven:
   accepting a drag.
 - `maximized-window-policy`: `ignore`, `unmaximize`, or `threshold`.
 
-Expose these settings in `prefs.js` with `Adw.PreferencesPage`.
+Do not ship a preferences window while there are no settings. Add `prefs.js`
+with `Adw.PreferencesPage` only when one or more GSettings keys are exposed.
 
 ## Phase 6: Validation
 
