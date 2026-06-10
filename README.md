@@ -15,6 +15,19 @@ Maintainer: lerosua <lerosua@gmail.com>
 - Use the Compiz Windows Effect wobbly animation when that extension is already
   installed and enabled.
 
+## Gestures
+
+Three-finger touchpad swipes are handled by this extension. When a normal,
+movable window is focused, swipe with three fingers to drag that window across
+the current work area. The window keeps its original size, and the extension
+does not move fullscreen, maximized, minimized, non-normal, or non-movable
+windows.
+
+Four-finger touchpad swipes are left to GNOME Shell. This extension does not
+replace or intercept GNOME's built-in four-finger gestures, so workspace
+switching, overview navigation, and other Shell-level touchpad behavior continue
+to work as they normally do.
+
 ## Privacy
 
 - No network requests are made.
