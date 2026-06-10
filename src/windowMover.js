@@ -36,6 +36,16 @@ function clamp(value, lower, upper) {
     return Math.min(Math.max(value, lower), upper);
 }
 
+function isMaximized(window) {
+    if (typeof window.is_maximized === 'function')
+        return window.is_maximized();
+
+    if (typeof window.get_maximized === 'function')
+        return window.get_maximized() !== 0;
+
+    return window.maximized_horizontally || window.maximized_vertically;
+}
+
 function canMoveWindow(window) {
     if (!window)
         return false;
@@ -46,7 +56,7 @@ function canMoveWindow(window) {
     if (window.is_fullscreen())
         return false;
 
-    if (window.get_maximized() !== 0)
+    if (isMaximized(window))
         return false;
 
     if (window.minimized)
