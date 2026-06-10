@@ -72,13 +72,14 @@ function canMoveWindow(window) {
 }
 
 export class WindowMover {
-    constructor() {
+    constructor(visualEffect = null) {
         this._window = null;
         this._startFrame = null;
         this._workArea = null;
         this._accumulatedX = 0;
         this._accumulatedY = 0;
         this._started = false;
+        this._visualEffect = visualEffect;
     }
 
     canMove(window) {
@@ -95,6 +96,7 @@ export class WindowMover {
         this._accumulatedX = 0;
         this._accumulatedY = 0;
         this._started = false;
+        this._visualEffect?.begin(window);
 
         return true;
     }
@@ -124,6 +126,7 @@ export class WindowMover {
     }
 
     end() {
+        this._visualEffect?.end(this._window);
         this._clear();
     }
 
@@ -132,6 +135,7 @@ export class WindowMover {
             this._window.move_frame(true, this._startFrame.x, this._startFrame.y);
         }
 
+        this._visualEffect?.cancel(this._window);
         this._clear();
     }
 

@@ -1,16 +1,13 @@
 import Clutter from 'gi://Clutter';
-import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {CompizWindowsEffectCompat} from './compizWindowsEffectCompat.js';
 import {WindowMover} from './windowMover.js';
 
 const LOG_PREFIX = '[three-move][gesture-router]';
 const MOVE_FINGER_COUNT = 3;
-const WORKSPACE_FINGER_COUNT = 4;
-const WORKSPACE_SWITCH_THRESHOLD_PX = 100;
-const WORKSPACE_HORIZONTAL_BIAS = 1.2;
 
 const PHASE_NAMES = new Map(Object.entries(Clutter.TouchpadGesturePhase)
     .map(([name, value]) => [value, name]));
@@ -80,10 +77,8 @@ export class GestureRouter {
         this._filterId = 0;
         this._active = false;
         this._reserved = false;
-        this._workspaceActive = false;
-        this._workspaceAccumulatedX = 0;
-        this._workspaceAccumulatedY = 0;
-        this._mover = new WindowMover();
+        this._compizCompat = new CompizWindowsEffectCompat();
+        this._mover = new WindowMover(this._compizCompat);
         this._handleEvent = this._handleEvent.bind(this);
     }
 
@@ -91,6 +86,7 @@ export class GestureRouter {
         if (this._filterId)
             return;
 
+        this._compizCompat.enable();
         this._filterId = Clutter.event_add_filter(global.stage, this._handleEvent);
         console.log(`${LOG_PREFIX} enabled event filter=${this._filterId}`);
     }
@@ -100,13 +96,12 @@ export class GestureRouter {
             this._cancel();
         else if (this._reserved)
             this._releaseReserved();
-        else if (this._workspaceActive)
-            this._cancelWorkspaceSwitch();
 
         if (!this._filterId)
             return;
 
         Clutter.event_remove_filter(this._filterId);
+        this._compizCompat.disable();
         console.log(`${LOG_PREFIX} disabled event filter=${this._filterId}`);
         this._filterId = 0;
     }
@@ -119,14 +114,8 @@ export class GestureRouter {
 
         const phase = getGesturePhase(event);
 
-        if (this._workspaceActive)
-            return this._handleWorkspaceSwitchEvent(event, phase);
-
         if (!this._active && !this._reserved) {
             const fingerCount = getFingerCount(event);
-
-            if (fingerCount === WORKSPACE_FINGER_COUNT)
-                return this._beginWorkspaceSwitch(event, phase);
 
             if (fingerCount !== MOVE_FINGER_COUNT)
                 return this._propagateEvent();
@@ -180,100 +169,6 @@ export class GestureRouter {
         return Clutter.EVENT_STOP;
     }
 
-    _beginWorkspaceSwitch(event, phase) {
-        if (!this._canSwitchWorkspace())
-            return this._propagateEvent();
-
-        if (phase === Clutter.TouchpadGesturePhase.END ||
-            phase === Clutter.TouchpadGesturePhase.CANCEL)
-            return Clutter.EVENT_STOP;
-
-        this._workspaceActive = true;
-        this._workspaceAccumulatedX = 0;
-        this._workspaceAccumulatedY = 0;
-        console.log(`${LOG_PREFIX} begin four-finger workspace phase=${phaseName(phase)}`);
-
-        if (phase !== Clutter.TouchpadGesturePhase.BEGIN)
-            this._updateWorkspaceSwitch(event);
-
-        return Clutter.EVENT_STOP;
-    }
-
-    _handleWorkspaceSwitchEvent(event, phase) {
-        switch (phase) {
-        case Clutter.TouchpadGesturePhase.BEGIN:
-            break;
-        case Clutter.TouchpadGesturePhase.UPDATE:
-            this._updateWorkspaceSwitch(event);
-            break;
-        case Clutter.TouchpadGesturePhase.END:
-            this._endWorkspaceSwitch();
-            break;
-        case Clutter.TouchpadGesturePhase.CANCEL:
-            this._cancelWorkspaceSwitch();
-            break;
-        default:
-            this._updateWorkspaceSwitch(event);
-            break;
-        }
-
-        return Clutter.EVENT_STOP;
-    }
-
-    _updateWorkspaceSwitch(event) {
-        const delta = getMotionDelta(event);
-
-        if (!delta || delta.length < 2)
-            return;
-
-        const [dx, dy] = delta;
-
-        if (typeof dx !== 'number' || typeof dy !== 'number')
-            return;
-
-        this._workspaceAccumulatedX += dx;
-        this._workspaceAccumulatedY += dy;
-    }
-
-    _endWorkspaceSwitch() {
-        const absX = Math.abs(this._workspaceAccumulatedX);
-        const absY = Math.abs(this._workspaceAccumulatedY);
-
-        if (absX >= WORKSPACE_SWITCH_THRESHOLD_PX &&
-            absX >= absY * WORKSPACE_HORIZONTAL_BIAS) {
-            const direction = this._workspaceAccumulatedX < 0
-                ? Meta.MotionDirection.RIGHT
-                : Meta.MotionDirection.LEFT;
-
-            this._switchWorkspace(direction);
-        }
-
-        this._clearWorkspaceSwitch();
-        console.log(`${LOG_PREFIX} end four-finger workspace`);
-    }
-
-    _cancelWorkspaceSwitch() {
-        this._clearWorkspaceSwitch();
-        console.log(`${LOG_PREFIX} cancel four-finger workspace`);
-    }
-
-    _clearWorkspaceSwitch() {
-        this._workspaceActive = false;
-        this._workspaceAccumulatedX = 0;
-        this._workspaceAccumulatedY = 0;
-    }
-
-    _switchWorkspace(direction) {
-        const activeWorkspace = global.workspace_manager.get_active_workspace();
-        const targetWorkspace = activeWorkspace?.get_neighbor(direction);
-
-        if (!targetWorkspace || targetWorkspace === activeWorkspace)
-            return;
-
-        Main.wm.actionMoveWorkspace(targetWorkspace);
-        console.log(`${LOG_PREFIX} switch workspace direction=${direction}`);
-    }
-
     _begin(event, phase) {
         if (!this._canStart())
             return false;
@@ -310,10 +205,6 @@ export class GestureRouter {
             return false;
 
         return true;
-    }
-
-    _canSwitchWorkspace() {
-        return this._canReserve();
     }
 
     _update(event) {
