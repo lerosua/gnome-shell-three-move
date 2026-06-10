@@ -1,10 +1,19 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import * as ExtensionUtils from 'resource:///org/gnome/shell/misc/extensionUtils.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
 const LOG_PREFIX = '[three-move][compiz-compat]';
 const COMPIZ_UUID = 'compiz-windows-effect@hermes83.github.com';
 const COMPIZ_SCHEMA_ID = 'org.gnome.shell.extensions.com.github.hermes83.compiz-windows-effect';
 const EFFECT_NAME = 'wobbly-compiz-effect';
+const DEBUG = false;
+
+function debug(message) {
+    if (DEBUG)
+        console.debug(`${LOG_PREFIX} ${message}`);
+}
 
 function extensionDirCandidates() {
     return [
@@ -36,13 +45,10 @@ function fileUrl(path) {
 }
 
 function isExtensionEnabled() {
-    try {
-        const settings = new Gio.Settings({schema_id: 'org.gnome.shell'});
-        return settings.get_strv('enabled-extensions').includes(COMPIZ_UUID);
-    } catch (error) {
-        console.log(`${LOG_PREFIX} cannot read enabled extensions: ${error.message}`);
-        return false;
-    }
+    const extension = Main.extensionManager.lookup(COMPIZ_UUID);
+
+    return extension?.state === ExtensionUtils.ExtensionState.ENABLED ||
+        extension?.state === ExtensionUtils.ExtensionState.ACTIVE;
 }
 
 function getCompizSettings(extensionDir) {
@@ -56,7 +62,9 @@ function getCompizSettings(extensionDir) {
     if (!schema)
         throw new Error(`schema not found: ${COMPIZ_SCHEMA_ID}`);
 
-    return new Gio.Settings({settings_schema: schema});
+    const Settings = Gio.Settings;
+
+    return new Settings({settings_schema: schema});
 }
 
 export class CompizWindowsEffectCompat {
@@ -99,7 +107,7 @@ export class CompizWindowsEffectCompat {
             this._activeActors.add(actor);
             return true;
         } catch (error) {
-            console.log(`${LOG_PREFIX} begin failed: ${error.message}`);
+            debug(`begin failed: ${error.message}`);
             return false;
         }
     }
@@ -116,7 +124,7 @@ export class CompizWindowsEffectCompat {
             if (effect && typeof effect.on_end_event === 'function')
                 effect.on_end_event(actor);
         } catch (error) {
-            console.log(`${LOG_PREFIX} end failed: ${error.message}`);
+            debug(`end failed: ${error.message}`);
             this._destroyActorEffect(actor);
         }
 
@@ -145,7 +153,7 @@ export class CompizWindowsEffectCompat {
 
         this._loadPromise = this._load()
             .catch(error => {
-                console.log(`${LOG_PREFIX} disabled: ${error.message}`);
+                debug(`disabled: ${error.message}`);
                 this._loadPromise = null;
             });
     }
@@ -159,7 +167,6 @@ export class CompizWindowsEffectCompat {
         if (!extensionDir)
             throw new Error(`${COMPIZ_UUID} is not installed`);
 
-        console.log(`${LOG_PREFIX} loading from ${extensionDir}`);
         const settings = getCompizSettings(extensionDir);
         const settingsDataUrl = fileUrl(GLib.build_filenamev([
             extensionDir,
@@ -179,6 +186,5 @@ export class CompizWindowsEffectCompat {
         this._settingsData = new SettingsData(settings);
         this._WobblyEffect = WobblyEffect;
         this._ready = true;
-        console.log(`${LOG_PREFIX} enabled using ${extensionDir}`);
     }
 }

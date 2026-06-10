@@ -9,9 +9,6 @@ import {WindowMover} from './windowMover.js';
 const LOG_PREFIX = '[three-move][gesture-router]';
 const MOVE_FINGER_COUNT = 3;
 
-const PHASE_NAMES = new Map(Object.entries(Clutter.TouchpadGesturePhase)
-    .map(([name, value]) => [value, name]));
-
 function safeCall(target, methodNames) {
     for (const methodName of methodNames) {
         const method = target?.[methodName];
@@ -68,10 +65,6 @@ function getMotionDelta(event) {
     ]);
 }
 
-function phaseName(phase) {
-    return PHASE_NAMES.get(phase) ?? String(phase);
-}
-
 export class GestureRouter {
     constructor() {
         this._filterId = 0;
@@ -88,7 +81,6 @@ export class GestureRouter {
 
         this._compizCompat.enable();
         this._filterId = Clutter.event_add_filter(global.stage, this._handleEvent);
-        console.log(`${LOG_PREFIX} enabled event filter=${this._filterId}`);
     }
 
     disable() {
@@ -102,7 +94,6 @@ export class GestureRouter {
 
         Clutter.event_remove_filter(this._filterId);
         this._compizCompat.disable();
-        console.log(`${LOG_PREFIX} disabled event filter=${this._filterId}`);
         this._filterId = 0;
     }
 
@@ -165,7 +156,6 @@ export class GestureRouter {
             return Clutter.EVENT_STOP;
 
         this._reserved = true;
-        console.log(`${LOG_PREFIX} reserved exact three-finger gesture`);
         return Clutter.EVENT_STOP;
     }
 
@@ -179,7 +169,6 @@ export class GestureRouter {
             return false;
 
         this._active = true;
-        console.log(`${LOG_PREFIX} begin phase=${phaseName(phase)} window=${window.get_title()}`);
 
         if (phase !== Clutter.TouchpadGesturePhase.BEGIN)
             this._update(event);
@@ -224,17 +213,14 @@ export class GestureRouter {
     _end() {
         this._mover.end();
         this._active = false;
-        console.log(`${LOG_PREFIX} end`);
     }
 
     _cancel() {
         this._mover.cancel();
         this._active = false;
-        console.log(`${LOG_PREFIX} cancel`);
     }
 
     _releaseReserved() {
         this._reserved = false;
-        console.log(`${LOG_PREFIX} released reserved gesture`);
     }
 }
