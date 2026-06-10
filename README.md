@@ -31,9 +31,12 @@ the user extension directory.
 scripts/pack.sh /tmp
 ```
 
-## Gesture probe
+## Three-finger move
 
-The first implementation phase installs a non-consuming touchpad gesture probe.
+The extension intercepts exact three-finger touchpad swipe gestures and moves
+the currently focused normal window. Four-finger swipes are left for GNOME
+Shell's built-in workspace and overview gestures.
+
 After installing and enabling the extension, watch Shell logs with:
 
 ```sh

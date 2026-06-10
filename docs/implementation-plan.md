@@ -56,7 +56,11 @@ touchpad swipe events.
 Responsibilities:
 
 - Ignore all non-touchpad-swipe events.
-- Ignore gestures unless finger count is exactly three.
+- Ignore gestures unless finger count is exactly three. This is intentional:
+  GNOME Shell 49's built-in `SwipeTracker` accepts touchpad swipes with three
+  or more fingers, so the extension should consume exact three-finger drags and
+  allow four-finger swipes to keep reaching Shell's default workspace/overview
+  handlers.
 - Ignore gestures while overview, app grid, lock screen, or modal dialogs are
   active.
 - Track one active gesture session:
@@ -64,7 +68,7 @@ Responsibilities:
   - `UPDATE`: accumulate movement deltas.
   - `END`: finish movement and clear state.
   - `CANCEL`: restore or finish according to the configured policy.
-- Return `Clutter.EVENT_STOP` only after the extension has accepted a
+- Return `Clutter.EVENT_STOP` after the extension has accepted an exact
   three-finger gesture for window movement.
 
 This phase must be conservative about event consumption. Stopping every
@@ -157,7 +161,9 @@ Regression checks:
   safely override them.
 - Event method names for finger count and deltas may not be stable across Shell
   releases.
-- Built-in workspace gestures also use three-finger swipes, so conflict handling
-  must be explicit.
+- Built-in workspace gestures also use three-or-more-finger swipes in GNOME
+  Shell 49, so conflict handling must be explicit: exact three-finger gestures
+  are reserved for window movement, while four-finger gestures are left for the
+  built-in workspace/overview behavior.
 - Extensions run in the Shell process; high-frequency gesture handling must stay
   small and defensive.
