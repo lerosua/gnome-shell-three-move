@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-uuid="three-move@lerosua"
+uuid="gnome-shell-three-move@lerosua.github.com"
 extension_dir="${HOME}/.local/share/gnome-shell/extensions/${uuid}"
 
 rm -rf "${extension_dir:?}"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-uuid="three-move@lerosua"
+uuid="gnome-shell-three-move@lerosua.github.com"
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 project_dir="$(cd -- "${script_dir}/.." && pwd)"
 out_dir="${1:-${project_dir}/dist}"

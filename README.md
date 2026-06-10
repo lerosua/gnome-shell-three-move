@@ -55,5 +55,5 @@ scripts/pack.sh
 The upload artifact is written to:
 
 ```text
-dist/three-move@lerosua.shell-extension.zip
+dist/gnome-shell-three-move@lerosua.github.com.shell-extension.zip
 ```

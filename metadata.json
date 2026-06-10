@@ -1,7 +1,7 @@
 {
     "name": "Three Move",
     "description": "Move the focused window with three-finger touchpad swipes while keeping four-finger swipes for GNOME workspace switching.",
-    "uuid": "three-move@lerosua",
+    "uuid": "gnome-shell-three-move@lerosua.github.com",
     "shell-version": [
         "49"
     ],
