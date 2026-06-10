@@ -1,0 +1,7 @@
+{
+  "uuid": "three-move@local",
+  "name": "Three Move",
+  "description": "Move windows with focused GNOME Shell shortcuts.",
+  "shell-version": ["49"],
+  "settings-schema": "org.gnome.shell.extensions.three-move"
+}
