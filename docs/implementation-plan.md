@@ -11,7 +11,7 @@ gesture events and drive `Meta.Window` movement APIs directly.
 
 ## Current Platform Assumptions
 
-- Target shell: GNOME Shell 49 / Mutter 17.
+- Target shells: GNOME Shell 49 / Mutter 17 and GNOME Shell 50 / Mutter 18.
 - Gesture event type is expected to be `Clutter.EventType.TOUCHPAD_SWIPE`.
 - Gesture phase is expected to use `Clutter.TouchpadGesturePhase`:
   `BEGIN`, `UPDATE`, `END`, `CANCEL`.
@@ -57,10 +57,10 @@ Responsibilities:
 
 - Ignore all non-touchpad-swipe events.
 - Ignore gestures unless finger count is exactly three. This is intentional:
-  GNOME Shell 49's built-in `SwipeTracker` accepts touchpad swipes with three
-  or more fingers, so the extension should consume exact three-finger drags and
-  allow four-finger swipes to keep reaching Shell's default workspace/overview
-  handlers.
+  GNOME Shell 49 and 50's built-in `SwipeTracker` accepts touchpad swipes with
+  three or more fingers, so the extension should consume exact three-finger
+  drags and allow four-finger swipes to keep reaching Shell's default
+  workspace/overview handlers.
 - Ignore gestures while overview, app grid, lock screen, or modal dialogs are
   active.
 - Track one active gesture session:
@@ -164,7 +164,7 @@ Regression checks:
 - Event method names for finger count and deltas may not be stable across Shell
   releases.
 - Built-in workspace gestures also use three-or-more-finger swipes in GNOME
-  Shell 49, so conflict handling must be explicit: exact three-finger gestures
+  Shell 49 and 50, so conflict handling must be explicit: exact three-finger gestures
   are reserved for window movement, while four-finger gestures are left for the
   built-in workspace/overview behavior.
 - Extensions run in the Shell process; high-frequency gesture handling must stay

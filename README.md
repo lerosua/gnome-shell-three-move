@@ -36,7 +36,7 @@ to work as they normally do.
 
 ## Compatibility
 
-The extension currently declares compatibility with GNOME Shell 49.
+The extension currently declares compatibility with GNOME Shell 49 and 50.
 
 ## Development
 
